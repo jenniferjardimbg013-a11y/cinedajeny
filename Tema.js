@@ -1,104 +1,104 @@
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+const features = [
+  {
+    title: '🗂️  Garagem pessoal',
+    text: 'Cadastre, edite, consulte e remova carros da sua coleção.'
+  },
+  {
+    title: '💾  Banco local',
+    text: 'SQLite relaciona cada carro à conta que o cadastrou.'
+  },
+  {
+    title: '🔊  Acessibilidade',
+    text: 'Ouça a ficha dos carros com leitura de texto em português.'
+  },
+  {
+    title: '🧭  Navegação completa',
+    text: 'Acesse as áreas do app pelo menu lateral e pelas abas inferiores.'
+  }
+];
 
 export default function Tema() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.kicker}>PLAYSTATION DA GIOVANA</Text>
-      <Text style={styles.titulo}>Informações</Text>
-      <Text style={styles.introducao}>
-        Um catálogo feito para descobrir jogos, conhecer seus detalhes e acessar
-        rapidamente as páginas oficiais.
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <Text style={styles.eyebrow}>APEX GARAGE • EDIÇÃO 01</Text>
+      <Text style={styles.title}>Feito para quem ama velocidade.</Text>
+      <Text style={styles.intro}>
+        Uma garagem digital para organizar carros de corrida e máquinas de alta performance.
       </Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>O que você encontra</Text>
-        <Text style={styles.texto}>
-          Jogos de ação, aventura, corrida, RPG e luta organizados em uma lista
-          simples de explorar.
-        </Text>
-      </View>
+      {features.map((feature) => (
+        <View key={feature.title} style={styles.featureCard}>
+          <Text style={styles.featureTitle}>{feature.title}</Text>
+          <Text style={styles.featureText}>{feature.text}</Text>
+        </View>
+      ))}
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>Acessibilidade</Text>
-        <Text style={styles.texto}>
-          Cada jogo tem imagem, plataforma, descrição e leitura por voz para
-          facilitar a navegação.
-        </Text>
-      </View>
-
-      <View style={styles.rodape}>
-        <Text style={styles.rodapeTexto}>CATÁLOGO DE JOGOS</Text>
-        <Text style={styles.versao}>Versão 1.0.0</Text>
-      </View>
-    </View>
+      <Text style={styles.footer}>PROJETO ACADÊMICO • REACT NATIVE + EXPO</Text>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#101820',
-    padding: 24
+    backgroundColor: '#0B0D10'
   },
-  kicker: {
-    color: '#F2C14E',
-    fontSize: 12,
+  content: {
+    padding: 22,
+    paddingTop: 27,
+    paddingBottom: 35
+  },
+  eyebrow: {
+    color: '#FF695A',
+    fontSize: 10,
     fontWeight: '900',
-    letterSpacing: 1.6,
-    marginTop: 18
+    letterSpacing: 1.4
   },
-  titulo: {
-    color: '#F2C14E',
-    fontSize: 28,
-    fontWeight: '800',
-    marginTop: 7,
-    marginBottom: 12
+  title: {
+    color: '#F7F7F5',
+    fontSize: 31,
+    fontWeight: '900',
+    lineHeight: 37,
+    marginTop: 10
   },
-  introducao: {
-    color: '#D9E2E5',
-    fontSize: 16,
-    lineHeight: 24,
-    marginBottom: 24
+  intro: {
+    color: '#A6AAB0',
+    fontSize: 14,
+    lineHeight: 22,
+    marginTop: 9,
+    marginBottom: 19
   },
-  card: {
-    backgroundColor: '#18252C',
+  featureCard: {
+    padding: 17,
+    marginBottom: 11,
+    backgroundColor: '#171A1F',
     borderWidth: 1,
-    borderColor: '#2F434F',
-    borderLeftWidth: 3,
-    borderLeftColor: '#F2C14E',
-    borderRadius: 14,
-    padding: 18,
-    marginBottom: 14
+    borderColor: '#2A2F36',
+    borderRadius: 14
   },
-  cardTitulo: {
-    color: '#F4F1DE',
-    fontSize: 17,
-    fontWeight: '800',
-    marginBottom: 8
+  featureTitle: {
+    color: '#F7F7F5',
+    fontSize: 14,
+    fontWeight: '900'
   },
-  texto: {
-    color: '#B9C7CA',
-    fontSize: 15,
-    lineHeight: 23
-  },
-  rodape: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 'auto',
-    paddingTop: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#2F434F'
-  },
-  rodapeTexto: {
-    color: '#91A3A8',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1
-  },
-  versao: {
-    color: '#F2C14E',
+  featureText: {
+    color: '#A6AAB0',
     fontSize: 12,
-    fontWeight: '700'
+    lineHeight: 19,
+    marginTop: 7
+  },
+  footer: {
+    color: '#747B83',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginTop: 12
   }
 });

@@ -1,198 +1,249 @@
 import React from 'react';
-
+import { Ionicons } from '@expo/vector-icons';
+import * as Speech from 'expo-speech';
 import {
+  Image,
+  Linking,
+  Alert,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  Image,
   TouchableOpacity,
-  Linking,
-  ScrollView
+  View
 } from 'react-native';
 
-export default function Detalhes({ route, navigation }) {
-  const { jogo } = route.params;
+import { getCarImageSource } from './carCatalog';
+
+export default function Detalhes({ route }) {
+  const { car } = route.params;
+  const imageSource = getCarImageSource(car.image_uri);
+  const videoUrl =
+    car.video_url ||
+    `https://www.youtube.com/results?search_query=${encodeURIComponent(`${car.make} ${car.name}`)}`;
+
+  async function openUrl(url) {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('Link indisponível', 'Não foi possível abrir este link.');
+    }
+  }
+
+  function readDetails() {
+    Speech.stop();
+    Speech.speak(
+      `${car.name}, da marca ${car.make}. Ano ${car.year}, com ${car.power_hp} cavalos. ${
+        car.description || 'Um carro da sua coleção.'
+      }`,
+      { language: 'pt-BR', pitch: 1, rate: 0.9 }
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={true}
-        contentContainerStyle={styles.scrollConteudo}
-      >
-        <View style={styles.card}>
-
-          <Image
-            source={
-              typeof jogo.imagem === 'string'
-                ? { uri: jogo.imagem }
-                : jogo.imagem
-            }
-            style={styles.imagem}
-          />
-
-          <Text style={styles.kicker}>
-            BEM-VINDA AO MUNDO DOS JOGOS
-          </Text>
-
-          <Text style={styles.titulo}>
-            {jogo.nome}
-          </Text>
-
-          <View style={styles.infoBox}>
-            <Text style={styles.informacao}>
-              Ano: {jogo.ano}
-            </Text>
-
-            <Text style={styles.informacao}>
-              Gênero: {jogo.genero}
-            </Text>
-
-            <Text style={styles.informacao}>
-              Plataforma: {jogo.plataforma}
-            </Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.card}>
+        {imageSource ? (
+          <Image source={imageSource} style={styles.carImage} />
+        ) : (
+          <View style={[styles.carImage, styles.imagePlaceholder]}>
+            <Ionicons name="car-sport-outline" size={64} color="#7E858D" />
           </View>
+        )}
 
-          <Text style={styles.tituloSinopse}>
-            Sobre o jogo
-          </Text>
+        <Text style={styles.eyebrow}>{car.category.toUpperCase()}</Text>
+        <Text style={styles.make}>{car.make.toUpperCase()}</Text>
+        <Text style={styles.title}>{car.name}</Text>
 
-          <Text style={styles.sinopse}>
-            {jogo.sinopse}
-          </Text>
-
-          <TouchableOpacity
-            style={styles.botao}
-            onPress={() => Linking.openURL(jogo.url)}
-          >
-            <Text style={styles.textoBotao}>
-              Abrir página do jogo
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.botaoVoltar}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.textoBotao}>
-              Sair dos detalhes
-            </Text>
-          </TouchableOpacity>
-
+        <View style={styles.specGrid}>
+          <View style={styles.spec}>
+            <Text style={styles.specValue}>{car.year}</Text>
+            <Text style={styles.specLabel}>ANO</Text>
+          </View>
+          <View style={styles.specDivider} />
+          <View style={styles.spec}>
+            <Text style={styles.specValue}>{car.power_hp}</Text>
+            <Text style={styles.specLabel}>CAVALOS</Text>
+          </View>
+          <View style={styles.specDivider} />
+          <View style={styles.spec}>
+            <Text style={styles.specValue}>#{car.id}</Text>
+            <Text style={styles.specLabel}>NA GARAGEM</Text>
+          </View>
         </View>
-      </ScrollView>
-    </View>
+
+        <Text style={styles.sectionTitle}>Sobre a máquina</Text>
+        <Text style={styles.description}>
+          {car.description || 'Nenhuma descrição foi adicionada para este carro.'}
+        </Text>
+
+        <TouchableOpacity style={styles.speechButton} onPress={readDetails}>
+          <Ionicons name="volume-high-outline" size={20} color="#FFFFFF" style={styles.speechIcon} />
+          <Text style={styles.speechText}>Ouvir descrição</Text>
+        </TouchableOpacity>
+        <Text style={styles.hint}>A descrição será lida em voz alta em português.</Text>
+
+        {car.link_url || videoUrl ? (
+          <View style={styles.linksRow}>
+            {car.link_url ? (
+              <TouchableOpacity
+                style={styles.linkButton}
+                onPress={() => openUrl(car.link_url)}
+              >
+                <Text style={styles.linkButtonText}>Abrir ficha</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity
+              style={[styles.linkButton, styles.videoButton]}
+              onPress={() => openUrl(videoUrl)}
+            >
+              <Text style={styles.linkButtonText}>Ver vídeo</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#101820'
+    backgroundColor: '#0B0D10'
   },
-
-  scrollConteudo: {
+  content: {
     padding: 18,
-    paddingBottom: 40
+    paddingBottom: 32
   },
-
   card: {
-    backgroundColor: '#1A2730',
-    borderRadius: 22,
-    padding: 18,
+    padding: 12,
+    borderRadius: 19,
+    backgroundColor: '#171A1F',
     borderWidth: 1,
-    borderColor: '#2B3B43',
-
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    shadowOffset: {
-      width: 0,
-      height: 5
-    },
-
-    elevation: 6
+    borderColor: '#2A2F36'
   },
-
-  imagem: {
+  carImage: {
     width: '100%',
-    height: 310,
-    borderRadius: 16,
-    marginBottom: 18,
-    resizeMode: 'cover'
+    height: 245,
+    borderRadius: 13,
+    resizeMode: 'cover',
+    backgroundColor: '#22252A'
   },
-
-  kicker: {
-    color: '#F2C14E',
-    fontSize: 12,
+  imagePlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  eyebrow: {
+    color: '#FF695A',
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1.4,
+    marginTop: 19
+  },
+  make: {
+    color: '#A6AAB0',
+    fontSize: 10,
     fontWeight: '900',
     letterSpacing: 1.5,
-    textAlign: 'center',
-    marginBottom: 7
+    marginTop: 12
   },
-
-  titulo: {
-    color: '#F4F1DE',
-    fontSize: 26,
-    fontWeight: '800',
-    textAlign: 'center',
-    marginBottom: 14
+  title: {
+    color: '#F7F7F5',
+    fontSize: 27,
+    fontWeight: '900',
+    lineHeight: 33,
+    marginTop: 3
   },
-
-  infoBox: {
-    backgroundColor: '#121F27',
+  specGrid: {
+    minHeight: 75,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: '#20242A',
     borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#2B3B43'
+    marginTop: 18,
+    marginBottom: 22
   },
-
-  informacao: {
-    color: '#D9E2E5',
-    fontSize: 16,
-    marginBottom: 6
+  spec: {
+    flex: 1,
+    alignItems: 'center'
   },
-
-  tituloSinopse: {
-    color: '#F4F1DE',
-    fontSize: 20,
-    fontWeight: '800',
+  specValue: {
+    color: '#F7F7F5',
+    fontSize: 18,
+    fontWeight: '900'
+  },
+  specLabel: {
+    color: '#9299A1',
+    fontSize: 8,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+    marginTop: 4
+  },
+  specDivider: {
+    width: 1,
+    height: 32,
+    backgroundColor: '#3A4048'
+  },
+  sectionTitle: {
+    color: '#F7F7F5',
+    fontSize: 18,
+    fontWeight: '900',
     marginBottom: 8
   },
-
-  sinopse: {
-    color: '#E8EEF0',
-    fontSize: 16,
-    lineHeight: 24,
-    textAlign: 'justify',
-    marginBottom: 24
+  description: {
+    color: '#B8BDC3',
+    fontSize: 14,
+    lineHeight: 22
   },
-
-  botao: {
-    backgroundColor: '#18A0FB',
-    width: '100%',
-    padding: 15,
-    borderRadius: 12,
+  speechButton: {
+    minHeight: 50,
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#55BCFF'
+    justifyContent: 'center',
+    borderRadius: 11,
+    backgroundColor: '#E84235',
+    marginTop: 22
   },
-
-  botaoVoltar: {
-    backgroundColor: '#273A52',
-    width: '100%',
-    padding: 15,
-    borderRadius: 12,
+  speechIcon: {
+    marginRight: 9
+  },
+  speechText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '900'
+  },
+  hint: {
+    color: '#80868E',
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 10
+  },
+  linksRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 18
+  },
+  linkButton: {
+    flex: 1,
+    minHeight: 48,
     alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 11,
+    backgroundColor: '#2A3037',
     borderWidth: 1,
-    borderColor: '#3F5C7D'
+    borderColor: '#414851'
   },
-
-  textoBotao: {
-    color: '#F4F1DE',
-    fontWeight: '800',
-    fontSize: 16
+  videoButton: {
+    backgroundColor: '#E84235',
+    borderColor: '#E84235'
+  },
+  linkButtonText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '900'
   }
 });

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "jogodajeny",
-    "slug": "jogodajeny",
+    "name": "Apex Garage",
+    "slug": "apex-garage",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
@@ -19,6 +19,17 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O app usa suas fotos para personalizar o seu perfil."
+        }
+      ]
+    ]
   }
 }

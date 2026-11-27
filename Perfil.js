@@ -1,390 +1,193 @@
-import { useState } from 'react';
-import {
-  Alert,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from 'react-native';
-
+import React, { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import * as Speech from 'expo-speech';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-export default function Perfil() {
-  const [texto, setTexto] = useState('');
-  const [foto, setFoto] = useState(null);
+export default function Perfil({ database, user }) {
+  const [avatarUri, setAvatarUri] = useState(user.avatar_uri || null);
 
-  const escolherFoto = async () => {
-    const permissao =
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const initials = user.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
 
-    if (!permissao.granted) {
+  async function changeAvatar() {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Permissão necessária', 'Autorize o acesso às fotos para escolher uma imagem.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8
+      });
+
+      if (!result.canceled) {
+        const uri = result.assets[0].uri;
+        await database.runAsync('UPDATE users SET avatar_uri = ? WHERE id = ?', [uri, user.id]);
+        setAvatarUri(uri);
+      }
+    } catch (error) {
       Alert.alert(
-        'Permissão necessária',
-        'Permita o acesso às suas fotos para escolher uma imagem.'
+        'Erro',
+        error instanceof Error ? error.message : 'Não foi possível atualizar a foto de perfil.'
       );
-      return;
     }
-
-    const resultado = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 1
-    });
-
-    if (!resultado.canceled) {
-      setFoto(resultado.assets[0].uri);
-    }
-  };
-
-  const falar = () => {
-    if (texto.trim() === '') {
-      Alert.alert('Digite algo antes de ouvir!');
-      return;
-    }
-
-    Speech.speak(texto, {
-      language: 'pt-BR',
-      pitch: 1.0,
-      rate: 0.85
-    });
-  };
+  }
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollConteudo}
-      >
-        <View style={styles.card}>
+    <View style={styles.screen}>
+      <Text style={styles.eyebrow}>PILOTO DA CASA</Text>
+      <Text style={styles.heading}>Seu perfil</Text>
 
-          {/* FOTO DA JOGADORA */}
-          <Image
-            source={
-              foto
-                ? { uri: foto }
-                : require('./assets/icon.png')
-            }
-            style={styles.avatar}
-          />
-
-          <TouchableOpacity
-            style={styles.botaoFoto}
-            onPress={escolherFoto}
-          >
-            <Text style={styles.textoBotaoFoto}>
-              {foto ? 'Trocar minha foto' : 'Escolher minha foto'}
-            </Text>
-          </TouchableOpacity>
-
-          {/* TÍTULO */}
-          <Text style={styles.titulo}>
-            Perfil da jogadora
-          </Text>
-
-          <View style={styles.linha} />
-
-          {/* NOME */}
-          <Text style={styles.label}>
-            Jogadora
-          </Text>
-
-          <Text style={styles.valor}>
-            Jennifer Giovana Lopes
-          </Text>
-
-          {/* TURMA */}
-          <Text style={styles.label}>
-            Turma
-          </Text>
-
-          <Text style={styles.valor}>
-            6 Info
-          </Text>
-
-          {/* RA */}
-          <Text style={styles.label}>
-            RA
-          </Text>
-
-          <Text style={styles.valor}>
-            2023BG.INF_10013
-          </Text>
-
-          {/* DISCIPLINA */}
-          <Text style={styles.label}>
-            Disciplina
-          </Text>
-
-          <Text style={styles.valor}>
-            Dispositivos Móveis
-          </Text>
-
-          {/* TEMA */}
-          <Text style={styles.label}>
-            Tema do aplicativo
-          </Text>
-
-          <Text style={styles.valor}>
-            PlayStation da Giovana
-          </Text>
-
-          <View style={styles.badge}>
-            <Text style={styles.badgeTexto}>
-              PERFIL DA JOGADORA
-            </Text>
-          </View>
-
-          {/* SOBRE O APLICATIVO */}
-          <View style={styles.explicacao}>
-            <Text style={styles.explicacaoTitulo}>
-              Sobre o aplicativo
-            </Text>
-
-            <Text style={styles.explicacaoTexto}>
-              O PlayStation da Giovana é um catálogo de jogos
-              desenvolvido para apresentar informações sobre
-              diferentes jogos de PlayStation de forma organizada
-              e fácil de navegar.
-            </Text>
-
-            <Text style={styles.explicacaoTexto}>
-              O aplicativo permite pesquisar jogos, visualizar
-              imagens, conhecer o ano, gênero e plataforma,
-              ler descrições e acessar as páginas oficiais dos jogos.
-            </Text>
-
-            <Text style={styles.explicacaoTexto}>
-              O projeto também possui leitura por voz para
-              facilitar a acessibilidade durante a navegação.
-            </Text>
-          </View>
-
-          {/* LEITURA POR VOZ */}
-          <Text style={styles.label}>
-            Leitura por voz
-          </Text>
-
-          <TextInput
-            placeholder="Digite um texto para ouvir..."
-            value={texto}
-            onChangeText={setTexto}
-            style={styles.input}
-            placeholderTextColor="#91A3A8"
-            multiline
-          />
-
-          <TouchableOpacity
-            style={styles.botaoOuvir}
-            onPress={falar}
-          >
-            <Text style={styles.textoBotaoOuvir}>
-              🔊 Ouvir texto
-            </Text>
-          </TouchableOpacity>
-
-          {/* RODAPÉ */}
-          <View style={styles.rodape}>
-            <Text style={styles.rodapeTexto}>
-              PLAYSTATION DA GIOVANA
-            </Text>
-
-            <Text style={styles.versao}>
-              Versão 1.0.0
-            </Text>
-          </View>
-
+      <View style={styles.profileCard}>
+        <TouchableOpacity
+          style={styles.avatarButton}
+          onPress={changeAvatar}
+          accessibilityRole="button"
+          accessibilityLabel="Alterar foto de perfil"
+        >
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+          ) : (
+            <View style={styles.avatar}>
+              <Text style={styles.initials}>{initials}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+        <Text style={styles.avatarHint}>Toque para alterar a foto</Text>
+        <Text style={styles.name}>{user.name}</Text>
+        <Text style={styles.email}>{user.email}</Text>
+        <View style={styles.divider} />
+        <View style={styles.statusRow}>
+          <View style={styles.statusDot} />
+          <Text style={styles.status}>Conta salva neste dispositivo</Text>
         </View>
-      </ScrollView>
+      </View>
+
+      <View style={styles.note}>
+        <Text style={styles.noteTitle}>Sua coleção, do seu jeito</Text>
+        <Text style={styles.noteText}>
+          Os carros e favoritos da sua garagem ficam associados a esta conta local.
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#101820'
+    backgroundColor: '#0B0D10',
+    paddingHorizontal: 22,
+    paddingTop: 48
   },
-
-  scrollConteudo: {
-    padding: 18,
-    paddingBottom: 40
-  },
-
-  card: {
-    backgroundColor: '#18252C',
-    borderRadius: 28,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#2F434F',
-    shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    shadowOffset: {
-      width: 0,
-      height: 8
-    },
-    elevation: 10,
-    borderTopWidth: 3,
-    borderTopColor: '#F2C14E'
-  },
-
-  avatar: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 18,
-    borderWidth: 4,
-    borderColor: '#F2C14E',
-    backgroundColor: '#1F2D38',
-    resizeMode: 'cover'
-  },
-
-  botaoFoto: {
-    alignSelf: 'center',
-    backgroundColor: '#18A0FB',
-    borderRadius: 12,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#55BCFF'
-  },
-
-  textoBotaoFoto: {
-    color: '#F4F1DE',
-    fontSize: 13,
-    fontWeight: '800'
-  },
-
-  titulo: {
-    color: '#F2C14E',
-    fontSize: 30,
+  eyebrow: {
+    color: '#FF695A',
+    fontSize: 10,
     fontWeight: '900',
-    textAlign: 'center',
-    marginBottom: 18,
-    letterSpacing: 0.5
+    letterSpacing: 1.5
   },
-
-  linha: {
-    height: 1,
-    backgroundColor: '#2F434F',
-    marginBottom: 6
-  },
-
-  label: {
-    color: '#91A3A8',
-    fontSize: 11,
-    marginTop: 16,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-
-  valor: {
-    color: '#F4F1DE',
-    fontSize: 17,
-    fontWeight: '700',
-    marginTop: 5,
-    lineHeight: 23
-  },
-
-  badge: {
-    marginTop: 24,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    backgroundColor: '#F2C14E',
-    alignSelf: 'center',
-    borderWidth: 1,
-    borderColor: '#E6B947'
-  },
-
-  badgeTexto: {
-    color: '#101820',
-    fontSize: 11,
+  heading: {
+    color: '#F7F7F5',
+    fontSize: 29,
     fontWeight: '900',
-    textAlign: 'center'
+    marginTop: 7,
+    marginBottom: 20
   },
-
-  explicacao: {
-    backgroundColor: '#101820',
-    borderRadius: 16,
-    padding: 18,
-    marginTop: 24,
-    borderWidth: 1,
-    borderColor: '#2F434F'
-  },
-
-  explicacaoTitulo: {
-    color: '#F2C14E',
-    fontSize: 19,
-    fontWeight: '900',
-    marginBottom: 12
-  },
-
-  explicacaoTexto: {
-    color: '#C8D1D3',
-    fontSize: 15,
-    lineHeight: 24,
-    marginBottom: 12
-  },
-
-  input: {
-    backgroundColor: '#101820',
-    color: '#F4F1DE',
-    borderWidth: 1,
-    borderColor: '#2F434F',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    marginTop: 10,
-    marginBottom: 12,
-    fontSize: 15,
-    minHeight: 80,
-    textAlignVertical: 'top'
-  },
-
-  botaoOuvir: {
-    backgroundColor: '#F2C14E',
-    borderRadius: 14,
-    paddingVertical: 14,
+  profileCard: {
     alignItems: 'center',
+    padding: 22,
+    borderRadius: 18,
+    backgroundColor: '#171A1F',
     borderWidth: 1,
-    borderColor: '#E6B947'
+    borderColor: '#2A2F36'
   },
-
-  textoBotaoOuvir: {
-    color: '#101820',
-    fontSize: 16,
+  avatarButton: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    overflow: 'hidden'
+  },
+  avatar: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#3A211F',
+    borderWidth: 1,
+    borderColor: '#67332E'
+  },
+  avatarImage: {
+    width: 76,
+    height: 76,
+    borderRadius: 38
+  },
+  avatarHint: {
+    color: '#9299A1',
+    fontSize: 11,
+    marginTop: 8
+  },
+  initials: {
+    color: '#FF897E',
+    fontSize: 25,
     fontWeight: '900'
   },
-
-  rodape: {
+  name: {
+    color: '#F7F7F5',
+    fontSize: 20,
+    fontWeight: '900',
+    marginTop: 15
+  },
+  email: {
+    color: '#A6AAB0',
+    fontSize: 13,
+    marginTop: 5
+  },
+  divider: {
+    width: '100%',
+    height: 1,
+    backgroundColor: '#30353C',
+    marginVertical: 19
+  },
+  statusRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 28,
-    paddingTop: 18,
-    borderTopWidth: 1,
-    borderTopColor: '#2F434F'
+    alignItems: 'center'
   },
-
-  rodapeTexto: {
-    color: '#91A3A8',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#65C98A',
+    marginRight: 8
   },
-
-  versao: {
-    color: '#F2C14E',
+  status: {
+    color: '#B9BEC4',
+    fontSize: 12
+  },
+  note: {
+    padding: 17,
+    marginTop: 15,
+    borderRadius: 14,
+    backgroundColor: '#171A1F',
+    borderLeftWidth: 3,
+    borderLeftColor: '#E84235'
+  },
+  noteTitle: {
+    color: '#F7F7F5',
+    fontSize: 14,
+    fontWeight: '800'
+  },
+  noteText: {
+    color: '#A6AAB0',
     fontSize: 12,
-    fontWeight: '700'
+    lineHeight: 19,
+    marginTop: 6
   }
 });

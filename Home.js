@@ -1,737 +1,218 @@
-import { useState } from 'react';
+import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TouchableOpacity,
-  Image
-} from 'react-native';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import Lista from './Lista';
 import Detalhes from './Detalhes';
+import GarageList from './Lista';
 import Tema from './Tema';
 
 const Drawer = createDrawerNavigator();
-const Catalogo = createNativeStackNavigator();
+const Stack = createNativeStackNavigator();
+const theme = {
+  background: '#0B0D10',
+  panel: '#171A1F',
+  border: '#2A2F36',
+  text: '#F7F7F5',
+  muted: '#A6AAB0',
+  accent: '#FF695A'
+};
 
-
-
-function CatalogoStack({
-  favoritos,
-  alternarFavorito,
-  filtroTipo,
-  filtroValor
-}) {
+function GarageNavigator({ database, user, onlyFavorites = false }) {
   return (
-    <Catalogo.Navigator>
-      <Catalogo.Screen
-        name="Lista"
-        options={{
-          title: filtroValor
-            ? filtroValor
-            : 'Jogos PlayStation'
-        }}
-      >
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        headerStyle: { backgroundColor: '#111418' },
+        headerTintColor: theme.text,
+        headerTitleStyle: { fontWeight: '800' },
+        contentStyle: { backgroundColor: theme.background }
+      }}
+    >
+      <Stack.Screen name="Lista" options={{ title: onlyFavorites ? 'Favoritos' : 'Minha garagem' }}>
         {(props) => (
-          <Lista
+          <GarageList
             {...props}
-            favoritos={favoritos}
-            alternarFavorito={alternarFavorito}
-            filtroTipo={filtroTipo}
-            filtroValor={filtroValor}
+            database={database}
+            user={user}
+            onlyFavorites={onlyFavorites}
           />
         )}
-      </Catalogo.Screen>
-
-      <Catalogo.Screen
+      </Stack.Screen>
+      <Stack.Screen
         name="Detalhes"
         component={Detalhes}
-        options={{
-          title: 'Detalhes do jogo'
-        }}
+        options={{ headerShown: true, title: 'Ficha do carro' }}
       />
-    </Catalogo.Navigator>
+    </Stack.Navigator>
   );
 }
 
-/* =========================
-   CATEGORIAS
-========================= */
-
-function Categorias({ navigation }) {
-  const categorias = [
-    'Ação',
-    'Ação e aventura',
-    'Aventura',
-    'Corrida',
-    'RPG',
-    'RPG de ação',
-    'Luta',
-    'Investigação',
-    'Investigação e ação',
-    'Tiro',
-    'Tiro e ação',
-    'Tiro e ficção científica',
-    'Luta e esporte',
-    'Aventura e romance'
+function Categories({ navigation }) {
+  const categories = [
+    { title: 'Protótipo de pista', detail: 'Máquinas construídas para o circuito', icon: 'flag-outline' },
+    { title: 'Superesportivo', detail: 'Performance e design para as ruas', icon: 'flash-outline' },
+    { title: 'GT', detail: 'Gran turismo e carros de competição', icon: 'car-sport-outline' },
+    { title: 'Rally', detail: 'Potência para qualquer terreno', icon: 'speedometer-outline' }
   ];
-
-  const escolherCategoria = (categoria) => {
-    navigation.navigate('Lista de jogos', {
-      filtroTipo: 'categoria',
-      filtroValor: categoria
-    });
-  };
 
   return (
     <ScrollView
-      style={styles.tela}
-      contentContainerStyle={styles.conteudo}
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.kicker}>
-        PLAYSTATION DA GIOVANA
+      <Text style={styles.eyebrow}>EXPLORE SUA COLEÇÃO</Text>
+      <Text style={styles.title}>Categorias</Text>
+      <Text style={styles.description}>
+        Escolha uma categoria para encontrar as máquinas da sua garagem.
       </Text>
 
-      <Text style={styles.titulo}>
-        Categorias
-      </Text>
-
-      <Text style={styles.descricao}>
-        Escolha uma categoria para ver os jogos desse gênero.
-      </Text>
-
-      {categorias.map((categoria) => (
+      {categories.map((category) => (
         <TouchableOpacity
-          key={categoria}
-          style={styles.opcao}
-          activeOpacity={0.8}
-          onPress={() => escolherCategoria(categoria)}
+          key={category.title}
+          style={styles.categoryCard}
+          activeOpacity={0.85}
+          onPress={() =>
+            navigation.navigate('Garagem', {
+              screen: 'Lista',
+              params: { category: category.title }
+            })
+          }
         >
-          <Text style={styles.icone}>
-            🎮
-          </Text>
-
-          <Text style={styles.textoOpcao}>
-            {categoria}
-          </Text>
-
-          <Text style={styles.seta}>
-            ›
-          </Text>
+          <Ionicons name={category.icon} size={25} color={theme.accent} style={styles.categoryIcon} />
+          <View style={styles.categoryCopy}>
+            <Text style={styles.categoryTitle}>{category.title}</Text>
+            <Text style={styles.categoryDetail}>{category.detail}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={22} color={theme.accent} style={styles.chevron} />
         </TouchableOpacity>
       ))}
     </ScrollView>
   );
 }
 
-/* =========================
-   PLATAFORMAS
-========================= */
-
-function Plataformas({ navigation }) {
-  const escolherPlataforma = (plataforma) => {
-    navigation.navigate('Lista de jogos', {
-      filtroTipo: 'plataforma',
-      filtroValor: plataforma
-    });
-  };
-
-  return (
-    <ScrollView
-      style={styles.tela}
-      contentContainerStyle={styles.conteudo}
-    >
-      <Text style={styles.kicker}>
-        PLAYSTATION DA GIOVANA
-      </Text>
-
-      <Text style={styles.titulo}>
-        Plataformas
-      </Text>
-
-      <Text style={styles.descricao}>
-        Escolha uma plataforma para ver os jogos disponíveis.
-      </Text>
-
-      <TouchableOpacity
-        style={styles.opcao}
-        activeOpacity={0.8}
-        onPress={() =>
-          escolherPlataforma('PlayStation 4')
-        }
-      >
-        <Text style={styles.icone}>
-          🎮
-        </Text>
-
-        <View style={styles.textoArea}>
-          <Text style={styles.textoOpcao}>
-            PlayStation 4
-          </Text>
-
-          <Text style={styles.subTexto}>
-            Jogos disponíveis para PS4
-          </Text>
-        </View>
-
-        <Text style={styles.seta}>
-          ›
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.opcao}
-        activeOpacity={0.8}
-        onPress={() =>
-          escolherPlataforma('PlayStation 5')
-        }
-      >
-        <Text style={styles.icone}>
-          🎮
-        </Text>
-
-        <View style={styles.textoArea}>
-          <Text style={styles.textoOpcao}>
-            PlayStation 5
-          </Text>
-
-          <Text style={styles.subTexto}>
-            Jogos disponíveis para PS5
-          </Text>
-        </View>
-
-        <Text style={styles.seta}>
-          ›
-        </Text>
-      </TouchableOpacity>
-    </ScrollView>
-  );
-}
-
-/* =========================
-   FAVORITOS
-========================= */
-
-function Favoritos({
-  favoritos,
-  alternarFavorito,
-  navigation
-}) {
-  return (
-    <View style={styles.tela}>
-      <ScrollView
-        contentContainerStyle={styles.conteudo}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.kicker}>
-          PLAYSTATION DA GIOVANA
-        </Text>
-
-        <Text style={styles.titulo}>
-          Meus favoritos
-        </Text>
-
-        <Text style={styles.descricao}>
-          Aqui aparecem os jogos que você marcou como favoritos.
-        </Text>
-
-        {favoritos.length === 0 ? (
-          <View style={styles.favoritoVazio}>
-            <Text style={styles.iconeGrande}>
-              ⭐
-            </Text>
-
-            <Text style={styles.tituloCentral}>
-              Nenhum favorito ainda
-            </Text>
-
-            <Text style={styles.descricaoCentral}>
-              Vá até a Lista de jogos e toque na estrela
-              para adicionar um jogo aos seus favoritos.
-            </Text>
-          </View>
-        ) : (
-          favoritos.map((jogo) => (
-            <View
-              key={jogo.id}
-              style={styles.cardFavorito}
-            >
-              <TouchableOpacity
-                activeOpacity={0.85}
-                style={styles.areaFavorito}
-                onPress={() =>
-                  navigation.navigate('Lista de jogos', {
-                    tela: 'Detalhes',
-                    jogo
-                  })
-                }
-              >
-                <Image
-                  source={
-                    typeof jogo.imagem === 'string'
-                      ? { uri: jogo.imagem }
-                      : jogo.imagem
-                  }
-                  style={styles.imagemFavorito}
-                />
-
-                <View style={styles.infoFavorito}>
-                  <Text style={styles.nomeFavorito}>
-                    {jogo.nome}
-                  </Text>
-
-                  <Text style={styles.metaFavorito}>
-                    {jogo.ano} • {jogo.genero}
-                  </Text>
-
-                  <Text style={styles.plataformaFavorito}>
-                    {jogo.plataforma}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.botaoRemover}
-                onPress={() =>
-                  alternarFavorito(jogo)
-                }
-              >
-                <Text style={styles.textoRemover}>
-                  ★ Remover dos favoritos
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ))
-        )}
-      </ScrollView>
-    </View>
-  );
-}
-
-/* =========================
-   SOBRE
-========================= */
-
-function Sobre() {
-  return (
-    <ScrollView
-      style={styles.tela}
-      contentContainerStyle={styles.conteudo}
-    >
-      <Text style={styles.kicker}>
-        PLAYSTATION DA GIOVANA
-      </Text>
-
-      <Text style={styles.titulo}>
-        Sobre o aplicativo
-      </Text>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          🎮 Catálogo de jogos
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          Este aplicativo reúne jogos de PlayStation em um
-          catálogo organizado e fácil de navegar.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          ⭐ Favoritos
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          O usuário pode escolher seus jogos favoritos e
-          visualizar todos eles na área Meus favoritos.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          🔎 Pesquisa
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          Você pode pesquisar jogos pelo nome e acessar seus detalhes.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          🎯 Categorias
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          Os jogos podem ser filtrados por ação, aventura,
-          corrida, RPG, luta, investigação, tiro e outras categorias.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          🕹️ Plataformas
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          O catálogo permite visualizar jogos de PlayStation 4
-          e PlayStation 5.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          🔊 Acessibilidade
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          Os jogos possuem leitura por voz para ajudar na navegação.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>
-          📱 Versão
-        </Text>
-
-        <Text style={styles.cardTexto}>
-          PlayStation da Giovana — versão 1.0.0
-        </Text>
-      </View>
-    </ScrollView>
-  );
-}
-
-/* =========================
-   HOME
-========================= */
-
-export default function Home() {
-  const [favoritos, setFavoritos] = useState([]);
-
-  const alternarFavorito = (jogo) => {
-    setFavoritos((atual) => {
-      const jaExiste = atual.some(
-        (item) => item.id === jogo.id
-      );
-
-      if (jaExiste) {
-        return atual.filter(
-          (item) => item.id !== jogo.id
-        );
-      }
-
-      return [...atual, jogo];
-    });
-  };
-
+export default function Home({ database, user }) {
   return (
     <Drawer.Navigator
       screenOptions={{
         headerStyle: {
-          backgroundColor: '#121F27',
-          borderBottomWidth: 1,
-          borderBottomColor: '#2F434F'
+          backgroundColor: '#111418',
+          borderBottomColor: theme.border,
+          borderBottomWidth: 1
         },
-
-        headerTintColor: '#F4F1DE',
-
-        headerTitleStyle: {
-          fontWeight: '800',
-          color: '#F4F1DE'
-        },
-
-        drawerStyle: {
-          backgroundColor: '#18252C',
-          width: 285
-        },
-
-        drawerActiveTintColor: '#F2C14E',
-
-        drawerInactiveTintColor: '#F4F1DE',
-
-        drawerLabelStyle: {
-          fontSize: 15,
-          fontWeight: '700'
-        },
-
-        drawerItemStyle: {
-          borderRadius: 12,
-          marginHorizontal: 8,
-          marginVertical: 4
-        },
-
-        drawerActiveBackgroundColor: '#1F2D38'
+        headerTintColor: theme.text,
+        headerTitleStyle: { fontWeight: '800' },
+        drawerStyle: { backgroundColor: '#14171B', width: 292 },
+        drawerActiveTintColor: theme.accent,
+        drawerInactiveTintColor: '#D5D7D9',
+        drawerActiveBackgroundColor: '#28201F',
+        drawerLabelStyle: { fontSize: 14, fontWeight: '700' },
+        drawerItemStyle: { borderRadius: 10, marginHorizontal: 9, marginVertical: 3 },
+        sceneStyle: { backgroundColor: theme.background }
       }}
     >
-
       <Drawer.Screen
-        name="Lista de jogos"
-        options={{
-          title: '🎮  Lista de jogos'
-        }}
+        name="Garagem"
+        options={({ route }) => ({
+          title: 'Minha garagem',
+          drawerLabel: 'Minha garagem',
+          drawerIcon: ({ color, size }) => <Ionicons name="car-sport-outline" size={size} color={color} />,
+          headerShown: getFocusedRouteNameFromRoute(route) !== 'Detalhes'
+        })}
       >
-        {(props) => {
-          const filtroTipo =
-            props.route.params?.filtroTipo ?? null;
-
-          const filtroValor =
-            props.route.params?.filtroValor ?? null;
-
-          return (
-            <CatalogoStack
-              favoritos={favoritos}
-              alternarFavorito={alternarFavorito}
-              filtroTipo={filtroTipo}
-              filtroValor={filtroValor}
-            />
-          );
-        }}
+        {() => <GarageNavigator database={database} user={user} />}
       </Drawer.Screen>
-
       <Drawer.Screen
         name="Favoritos"
-        options={{
-          title: '⭐  Meus favoritos'
-        }}
+        options={({ route }) => ({
+          title: 'Favoritos',
+          drawerLabel: 'Favoritos',
+          drawerIcon: ({ color, size }) => <Ionicons name="star-outline" size={size} color={color} />,
+          headerShown: getFocusedRouteNameFromRoute(route) !== 'Detalhes'
+        })}
       >
-        {(props) => (
-          <Favoritos
-            {...props}
-            favoritos={favoritos}
-            alternarFavorito={alternarFavorito}
-          />
-        )}
+        {() => <GarageNavigator database={database} user={user} onlyFavorites />}
       </Drawer.Screen>
-
       <Drawer.Screen
         name="Categorias"
-        component={Categorias}
+        component={Categories}
         options={{
-          title: '🎯  Categorias'
+          title: 'Categorias',
+          drawerIcon: ({ color, size }) => <Ionicons name="grid-outline" size={size} color={color} />
         }}
       />
-
       <Drawer.Screen
-        name="Plataformas"
-        component={Plataformas}
-        options={{
-          title: '🕹️  Plataformas'
-        }}
-      />
-
-      <Drawer.Screen
-        name="Informações do tema"
+        name="Sobre"
         component={Tema}
         options={{
-          title: 'ℹ️  Informações do tema'
+          title: 'Sobre o app',
+          drawerIcon: ({ color, size }) => <Ionicons name="information-circle-outline" size={size} color={color} />
         }}
       />
-
-      <Drawer.Screen
-        name="Sobre o aplicativo"
-        component={Sobre}
-        options={{
-          title: '📱  Sobre o aplicativo'
-        }}
-      />
-
     </Drawer.Navigator>
   );
 }
 
-/* =========================
-   ESTILOS
-========================= */
-
 const styles = StyleSheet.create({
-  tela: {
+  screen: {
     flex: 1,
-    backgroundColor: '#101820'
+    backgroundColor: theme.background
   },
-
-  conteudo: {
-    padding: 22,
-    paddingBottom: 40
+  content: {
+    padding: 21,
+    paddingTop: 24,
+    paddingBottom: 36
   },
-
-  kicker: {
-    color: '#F2C14E',
-    fontSize: 12,
+  eyebrow: {
+    color: theme.accent,
+    fontSize: 10,
     fontWeight: '900',
-    letterSpacing: 1.5,
-    marginTop: 12,
-    marginBottom: 7
+    letterSpacing: 1.5
   },
-
-  titulo: {
-    color: '#F4F1DE',
-    fontSize: 28,
+  title: {
+    color: theme.text,
+    fontSize: 29,
     fontWeight: '900',
-    marginBottom: 10
+    marginTop: 7
   },
-
-  descricao: {
-    color: '#A8B5B9',
-    fontSize: 15,
-    lineHeight: 23,
-    marginBottom: 20
+  description: {
+    color: theme.muted,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 7,
+    marginBottom: 19
   },
-
-  opcao: {
-    backgroundColor: '#18252C',
-    borderWidth: 1,
-    borderColor: '#2F434F',
-    borderRadius: 15,
-    padding: 16,
-    marginBottom: 12,
+  categoryCard: {
+    minHeight: 78,
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    marginBottom: 11,
+    backgroundColor: theme.panel,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 14
   },
-
-  icone: {
-    fontSize: 25,
-    marginRight: 14
+  categoryIcon: {
+    width: 42
   },
-
-  textoArea: {
+  categoryCopy: {
     flex: 1
   },
-
-  textoOpcao: {
-    color: '#F4F1DE',
-    fontSize: 16,
+  categoryTitle: {
+    color: theme.text,
+    fontSize: 14,
     fontWeight: '800'
   },
-
-  subTexto: {
-    color: '#91A3A8',
-    fontSize: 13,
+  categoryDetail: {
+    color: theme.muted,
+    fontSize: 11,
     marginTop: 4
   },
-
-  seta: {
-    color: '#F2C14E',
-    fontSize: 28,
-    fontWeight: '300'
-  },
-
-  card: {
-    backgroundColor: '#18252C',
-    borderWidth: 1,
-    borderColor: '#2F434F',
-    borderLeftWidth: 3,
-    borderLeftColor: '#F2C14E',
-    borderRadius: 15,
-    padding: 18,
-    marginBottom: 14
-  },
-
-  cardTitulo: {
-    color: '#F4F1DE',
-    fontSize: 17,
-    fontWeight: '800',
-    marginBottom: 8
-  },
-
-  cardTexto: {
-    color: '#B9C7CA',
-    fontSize: 15,
-    lineHeight: 23
-  },
-
-  favoritoVazio: {
-    backgroundColor: '#18252C',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#2F434F',
-    padding: 30,
-    alignItems: 'center',
-    marginTop: 10
-  },
-
-  iconeGrande: {
-    fontSize: 55,
-    marginBottom: 15
-  },
-
-  tituloCentral: {
-    color: '#F4F1DE',
-    fontSize: 22,
-    fontWeight: '900',
-    marginBottom: 10,
-    textAlign: 'center'
-  },
-
-  descricaoCentral: {
-    color: '#A8B5B9',
-    fontSize: 15,
-    lineHeight: 23,
-    textAlign: 'center'
-  },
-
-  cardFavorito: {
-    backgroundColor: '#18252C',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#2F434F',
-    padding: 10,
-    marginBottom: 14
-  },
-
-  areaFavorito: {
-    flexDirection: 'row'
-  },
-
-  imagemFavorito: {
-    width: 95,
-    height: 130,
-    borderRadius: 12,
-    backgroundColor: '#1F2A32'
-  },
-
-  infoFavorito: {
-    flex: 1,
-    paddingLeft: 14,
-    paddingTop: 4
-  },
-
-  nomeFavorito: {
-    color: '#F4F1DE',
-    fontSize: 16,
-    fontWeight: '900',
-    lineHeight: 21
-  },
-
-  metaFavorito: {
-    color: '#F2C14E',
-    fontSize: 12,
-    fontWeight: '700',
-    marginTop: 8
-  },
-
-  plataformaFavorito: {
-    color: '#91A3A8',
-    fontSize: 12,
-    marginTop: 5
-  },
-
-  botaoRemover: {
-    backgroundColor: '#273A52',
-    borderRadius: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    marginTop: 12,
-    alignSelf: 'flex-start'
-  },
-
-  textoRemover: {
-    color: '#F4F1DE',
-    fontSize: 11,
-    fontWeight: '800'
+  chevron: {
+    marginLeft: 8
   }
 });
